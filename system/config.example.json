@@ -1,0 +1,73 @@
+{
+  "camera": {
+    "source": "gige",
+    "address": "",
+    "index": 0,
+    "width": 1280,
+    "height": 960,
+    "timeout_s": 5.0,
+    "exposure_us": 50000,
+    "gain": 0
+  },
+  "calibration": {
+    "principal_px": [640.0, 480.0],
+    "pixel_factor_mm": 0.0038,
+    "focal_length_mm": 9.1029,
+    "reference_depth_mm": 900.0,
+    "camera_to_base_mm": [
+      [-0.045, -0.9973, 0.0584, 262.5],
+      [-0.9985, 0.0466, 0.0273, 5.004],
+      [-0.0299, -0.0571, -0.9979, 1020.0],
+      [0.0, 0.0, 0.0, 1.0]
+    ],
+    "top_z_m": null,
+    "image_px": [],
+    "robot_xy_m": []
+  },
+  "vision": {
+    "legacy_rgb_to_ycrcb": true,
+    "min_area_px": 500,
+    "size_tolerance": 0.30,
+    "min_top_aspect": 0.75,
+    "thresholds_ycrcb": {
+      "red": [[10, 100, 140], [150, 130, 200]],
+      "yellow": [[89, 81, 151], [126, 109, 180]],
+      "blue": [[55, 139, 92], [91, 167, 119]]
+    },
+    "thresholds_hsv": {
+      "red": [[[0, 95, 45], [10, 255, 255]], [[170, 95, 45], [179, 255, 255]]],
+      "yellow": [[[18, 155, 70], [40, 255, 255]]],
+      "blue": [[[86, 44, 35], [135, 255, 255]]]
+    }
+  },
+  "domino": {"height_m": 0.061, "width_m": 0.022, "thickness_m": 0.020, "allow_quarter_turn": true},
+  "row": {
+    "order": ["red", "yellow", "blue"],
+    "origin_xy_m": [0.31, -0.04],
+    "direction_deg": 0.0,
+    "spacing_m": 0.038,
+    "buffer_xy_m": [0.38, 0.06]
+  },
+  "robot": {
+    "ip": "",
+    "workspace_limits_m": {"x": [0.08, 0.43], "y": [-0.22, 0.13], "z": [0.25, 0.33]},
+    "photo_pose": [0.09738, -0.20041, 0.31251, 2.225, -2.219, 0.032],
+    "orientation_rx_ry_rz": [2.182, -2.266, 0.02],
+    "reference_long_axis_deg": null,
+    "safe_z_m": 0.320,
+    "grasp_z_m": 0.25546,
+    "lift_z_m": 0.320,
+    "place_z_m": 0.2554,
+    "travel_speed_m_s": 0.05,
+    "contact_speed_m_s": 0.02,
+    "acceleration_m_s2": 0.2
+  },
+  "gripper": {
+    "output": 0,
+    "open_value": true,
+    "settle_s": 1.0,
+    "half_width_m": 0.019,
+    "half_thickness_m": 0.017,
+    "clearance_m": 0.002
+  }
+}
