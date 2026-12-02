@@ -1,0 +1,3 @@
+@echo off
+call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+cl /nologo /std:c++17 /EHsc /W4 /O2 /MD /DNDEBUG /D_WIN32_WINNT=0x0601 /DBOOST_ALL_NO_LIB /I"C:\opencv\build\include" /I"C:\Program Files\ur_rtde\include" /I"C:\local\boost_1_75_0" "E:\group_4_workspace\Domino_Row\main.cpp" "E:\group_4_workspace\Domino_Row\vision.cpp" "E:\group_4_workspace\Domino_Row\planner.cpp" "E:\group_4_workspace\Domino_Row\robot.cpp" /Fe:domino.exe /link /LIBPATH:"C:\opencv\build\x64\vc15\lib" /LIBPATH:"C:\Program Files\ur_rtde\lib" opencv_world343.lib rtde.lib libboost_thread-vc142-mt-x64-1_75.lib libboost_system-vc142-mt-x64-1_75.lib libboost_chrono-vc142-mt-x64-1_75.lib ws2_32.lib mswsock.lib
