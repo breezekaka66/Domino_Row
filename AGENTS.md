@@ -10,4 +10,4 @@
 
 夾爪尖端碰平台時，畫面讀到的作用中 TCP 基座 Z 為 245.93 mm。請核對當時的 TCP 是否位於接觸尖端，若兩點重合，站立骨牌頂面 Z 才可填 `0.30693 m`。目前 `calibration.top_z_m` 和 `robot.ip` 留空，亦可用至少四組頂面同高的像素及基座 XY 完成校正。實機仍需核對整段水平搬運路徑的淨空。
 
-先用合成圖片、實照與測試替身驗證。Python 離線測試已涵蓋辨識、排位、RTDE 指令順序與 400 mm Z 上限。依使用者指示停用 VMware 模擬測試，提交前檢查暫存區並保留 `.gitignore`。原始 VLM 參考在 `E:\group_4_workspace\live-vlm-webui\live-vlm-webui`。
+先用合成圖片、實照與測試替身驗證。Python 離線測試已涵蓋辨識、排位、RTDE 指令順序與 400 mm Z 上限。依使用者指示停用 VMware 模擬測試。原始照片與現有 Windows 建置產物一併納入版本庫。原始 VLM 參考在 `E:\group_4_workspace\live-vlm-webui\live-vlm-webui`。
