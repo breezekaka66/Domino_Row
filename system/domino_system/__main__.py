@@ -129,7 +129,7 @@ def demo(cfg):
     print("Simulated row verified from image through planning and final placement.")
 
 
-def main(argv=None):
+def main(argv=None, *, default_config=None):
     parser = argparse.ArgumentParser(description="UR3 domino placement")
     parser.add_argument("--config", type=Path)
     modes = parser.add_subparsers(dest="mode", required=True)
@@ -146,8 +146,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     path = args.config
     if path is None:
-        local = EXAMPLE.with_name("config.local.json")
-        path = local if local.is_file() and args.mode != "demo" else EXAMPLE
+        if args.mode == "demo":
+            path = EXAMPLE
+        elif default_config is not None:
+            path = default_config
+        else:
+            local = EXAMPLE.with_name("config.local.json")
+            path = local if local.is_file() else EXAMPLE
 
     try:
         cfg = load_settings(path)

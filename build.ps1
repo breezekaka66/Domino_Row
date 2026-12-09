@@ -14,7 +14,7 @@ $OpenCv = (Resolve-Path -LiteralPath $OpenCv).Path
 $UrRtde = (Resolve-Path -LiteralPath $UrRtde).Path
 $Boost = (Resolve-Path -LiteralPath $Boost).Path
 
-$build = Join-Path $PSScriptRoot 'build'
+$build = Join-Path $PSScriptRoot 'build\legacy-cpp'
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 $compile = @"
 @echo off

@@ -1,8 +1,8 @@
 # UR3 三色骨牌排列
 
-部署到原 ARLab VLM 工作站時，使用 [多檔 Python 系統](system/README.md)。下文為 Windows C++ 版本的建置和操作。
+現行 ARLab VLM 專案的部署見 [Python 系統與 Windows x64 打包](system/README.md)。Windows x64 部署檔為 `build/domino.exe` 和 `build/config.json`。
 
-Windows 建置壓縮包和 OpenCV DLL 透過 Git LFS 提供。安裝 Git LFS 後，可在複製的儲存庫中執行 `git lfs pull` 取得原檔。
+下文為先前的 Windows C++ 版本。該版的壓縮包和 OpenCV DLL 透過 Git LFS 提供。安裝 Git LFS 後，可在複製的儲存庫中執行 `git lfs pull` 取得原檔。
 
 固定俯視相機找出一紅、一黃、一藍三塊已站立的骨牌。程式用 OpenCV 算出骨牌頂面的中心和長邊角度，轉成 UR3 基座座標，再用 RTDE 將骨牌排成紅 → 黃 → 藍。骨牌寬面朝相鄰骨牌，可從紅色端往黃色端推倒。程式完成排列後停在示教的停駐點，由人推第一塊測試連倒。
 
@@ -15,7 +15,7 @@ Windows 建置壓縮包和 OpenCV DLL 透過 Git LFS 提供。安裝 Git LFS 後
 ```powershell
 cd E:\group_4_workspace\Domino_Row
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-.\build\domino.exe --demo
+.\build\legacy-cpp\domino.exe --demo
 ```
 
 `--demo` 用程式產生透視影像，讓紅、黃對調佔住彼此目標，藍色以斜角放在一旁。畫面經過與實機相同的辨識及規劃，模擬搬移後再從影像查驗結果。SDK 路徑不同時可在編譯命令最後指定 `-OpenCv 'C:\你的OpenCV\build' -UrRtde 'C:\你的URSDK' -Boost 'C:\你的Boost根目錄'`。
@@ -26,11 +26,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
    ```powershell
    Copy-Item .\domino.example.json .\domino.local.json
-   .\build\domino.exe --preview
+   .\build\legacy-cpp\domino.exe --preview
    ```
 
 2. 固定相機並讓鏡頭盡量垂直於桌面。設定 `camera.index`、`width`、`height`，讓三塊頂面、整排目標和暫放點都能入鏡。使用霧面素色背景、穩定照明，以及頂面有完整色塊且大小相同的長方形骨牌。點預覽畫面可在主控台看到 `[x, y]` 和 HSV 值，按 `Q` 或 `Esc` 離開。辨識不到時用讀到的 HSV 值調整 `hsv` 範圍。
-3. 在工區四周取至少四個位置分散的標記。標記要與**站立骨牌頂面同高**，可放在與骨牌等高的治具上。點選標記中心，把像素記到 `calibration.image_px`。用基座座標量測每個標記的 XY（公尺），以相同順序填進 `calibration.robot_xy_m`。若用手臂對準標記，可以在設定 `robot.ip` 後用 `.\build\domino.exe --tcp` 讀取 TCP，只取輸出的前兩個數字。程式用這些對應點建立平面單應轉換，標記包圍的區域就是可規劃的工作區。相機移動或切換解析度後要重做校正。
+3. 在工區四周取至少四個位置分散的標記。標記要與**站立骨牌頂面同高**，可放在與骨牌等高的治具上。點選標記中心，把像素記到 `calibration.image_px`。用基座座標量測每個標記的 XY（公尺），以相同順序填進 `calibration.robot_xy_m`。若用手臂對準標記，可以在設定 `robot.ip` 後用 `.\build\legacy-cpp\domino.exe --tcp` 讀取 TCP，只取輸出的前兩個數字。程式用這些對應點建立平面單應轉換，標記包圍的區域就是可規劃的工作區。相機移動或切換解析度後要重做校正。
 4. 實測 `domino.height_m`、`width_m`、`thickness_m`。寬度是站立時頂面長邊，厚度是頂面短邊。程式以這兩個尺寸篩選頂面輪廓。換回預覽確認三色各有一個框，且目標十字落在桌上預期位置。也可用 `--preview --image 路徑` 檢查同解析度的靜態照片。
 
 ## 排列位置與手臂示教
@@ -44,8 +44,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ## 試排與實機排列
 
 ```powershell
-.\build\domino.exe --plan
-.\build\domino.exe --run
+.\build\legacy-cpp\domino.exe --plan
+.\build\legacy-cpp\domino.exe --run
 ```
 
 `--plan` 只讀相機並列出三塊的座標及搬移步驟。也可用 `--plan --image 路徑` 對校正後的靜態照片試排。`--run` 從示教的停駐點開始，每次移動包含抬升、水平搬運、放下及回停駐點。程式再次取影像查驗，確認成功才做下一次搬移。首輪實機測試請用示教器低速，確認 TCP 和夾爪開關，並讓工作區保持淨空。`Ctrl+C` 會在當前指令結束後停止後續動作，需要立即停止時使用示教器急停。

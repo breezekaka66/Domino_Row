@@ -2,6 +2,29 @@
 
 這是給 ARLab VLM 工作站使用的三色骨牌排列系統。取像、座標轉換、排列規劃和 UR3 控制各自放在獨立的 Python 模組。固定的紅、黃、藍順序由本機視覺和規劃器完成。將整個 `system` 目錄複製到工作站即可帶走程式和設定，不需匯入其他專案。
 
+## Windows x64 執行檔
+
+把 `build/domino.exe` 和 `build/config.json` 放到 Windows x64 工作站的同一個目錄。執行檔內含 Python、OpenCV、NumPy 及 UR RTDE。程式會從執行檔旁讀取 `config.json`，也可用 `--config` 指定路徑。
+
+GitHub 上的 `build/domino.exe` 由 Git LFS 提供。安裝 Git LFS 後，可在複製的儲存庫中執行 `git lfs pull` 取得執行檔。
+
+```powershell
+.\domino.exe demo
+.\domino.exe preview
+.\domino.exe plan
+```
+
+`demo` 使用內建範例設定和合成圖，可離線試跑。實機取像仍需工作站可執行 `arv-tool-0.8`、`gst-launch-1.0` 並提供對應的 GStreamer 外掛。填好 `config.json` 的 IP 和校正資料，確認試排結果及工作區後，執行 `.\domino.exe run` 開始搬運。Linux 工作站使用下方的 Python 部署方式。
+
+在 Windows x64 從專案根目錄重建執行檔。
+
+```powershell
+python -m pip install -r system/requirements-robot.txt PyInstaller==6.22.3
+python system/build_windows.py
+```
+
+首次打包會以 `system/config.local.json` 建立 `build/config.json`。重建時會沿用 `build/config.json`，也可用 `--config` 指定要複製的設定。
+
 ## 安裝與離線試跑
 
 在 VLM 工作站既有的 Python 3.10 以上環境中進入 `system` 目錄，執行以下命令。與機器人連線時安裝 `requirements-robot.txt`，其中包含影像與 RTDE 依賴。

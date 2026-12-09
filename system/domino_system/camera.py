@@ -1,7 +1,10 @@
 from contextlib import contextmanager
+import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import threading
 
 import cv2
@@ -15,16 +18,38 @@ def command_path(name):
     return executable
 
 
-def discover_camera(tool):
-    output = subprocess.run([tool], capture_output=True, text=True, check=True, timeout=8).stdout
+def discover_camera(tool, env=None):
+    output = subprocess.run([tool], capture_output=True, text=True, check=True, timeout=8, env=env).stdout
     addresses = sorted(set(re.findall(r"\((\d+\.\d+\.\d+\.\d+)\)", output)))
     if len(addresses) != 1:
         raise RuntimeError(f"Found {len(addresses)} GigE cameras. Set camera.address to select one.")
     return addresses[0]
 
 
+@contextmanager
+def camera_tool_environment():
+    bundle = getattr(sys, "_MEIPASS", None)
+    if sys.platform != "win32" or bundle is None:
+        yield None
+        return
+
+    from ctypes import WinError, windll
+
+    # External camera programs need their own DLLs instead of the extracted bundle's.
+    env = os.environ.copy()
+    env["PATH"] = os.pathsep.join(entry for entry in env.get("PATH", "").split(os.pathsep)
+                                  if not Path(entry).is_relative_to(bundle))
+    set_dll_directory = windll.kernel32.SetDllDirectoryW
+    if not set_dll_directory(None):
+        raise WinError()
+    try:
+        yield env
+    finally:
+        set_dll_directory(bundle)
+
+
 class GigECamera:
-    def __init__(self, cfg):
+    def __init__(self, cfg, env=None):
         self.timeout = cfg["timeout_s"]
         w, h = cfg["width"], cfg["height"]
         self.shape = (h, w, 3)
@@ -35,7 +60,7 @@ class GigECamera:
         self.ended = False
         gst = command_path("gst-launch-1.0")
         tool = command_path("arv-tool-0.8")
-        address = cfg["address"] or discover_camera(tool)
+        address = cfg["address"] or discover_camera(tool, env)
         command = [gst, "-q", "aravissrc", f"camera-name={address}"]
         command += ["!", f"video/x-bayer,format=gbrg,width={w},height={h}", "!",
                     "bayer2rgb", "!", "videoconvert", "!",
@@ -44,8 +69,8 @@ class GigECamera:
             raise ValueError("GigE BGR frame width must preserve GStreamer's 4-byte row alignment.")
         subprocess.run([tool, "-a", address, "control", "TriggerMode=Off",
                         f"ExposureTime={cfg['exposure_us']}", f"Gain={cfg['gain']}",
-                        "PixelFormat=BayerGB8", "AcquisitionMode=Continuous"], check=True, timeout=10)
-        self.process = subprocess.Popen(command, stdout=subprocess.PIPE)
+                        "PixelFormat=BayerGB8", "AcquisitionMode=Continuous"], check=True, timeout=10, env=env)
+        self.process = subprocess.Popen(command, stdout=subprocess.PIPE, env=env)
         self.reader = threading.Thread(target=self._receive, daemon=True)
         self.reader.start()
 
@@ -107,7 +132,11 @@ class OpenCVCamera:
 
 @contextmanager
 def open_camera(cfg):
-    camera = (GigECamera if cfg["source"] == "gige" else OpenCVCamera)(cfg)
+    if cfg["source"] == "gige":
+        with camera_tool_environment() as env:
+            camera = GigECamera(cfg, env)
+    else:
+        camera = OpenCVCamera(cfg)
     try:
         yield camera
     finally:
