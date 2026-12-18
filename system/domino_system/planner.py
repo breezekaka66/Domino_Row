@@ -1,11 +1,12 @@
 from collections import deque
+from copy import copy
 from dataclasses import dataclass
 import math
 
 import cv2
 import numpy as np
 
-from .scene import Block, COLORS, axis_period, match, near
+from .scene import Block, COLORS, PLACEMENT_TOLERANCE, axis_period, match, near
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,37 @@ class Planner:
                     and all(cv2.pointPolygonTest(self.workspace, tuple(map(float, point)), False) >= 0
                             for point in corners))
 
+    def overhang(self, block):
+        """Return excess in mm beyond measured hull and robot limits separately."""
+        corners = cv2.boxPoints(self.tool_footprint(block))
+        hull = min(cv2.pointPolygonTest(self.workspace, tuple(map(float, p)), True)
+                   for p in corners)
+        limits = min((corners - self.bounds[:, 0]).min(), (self.bounds[:, 1] - corners).min())
+        return max(0., -1000*hull), max(0., -1000*limits)
+
+    def trial_diagnosis(self, scene):
+        """04 only. Never return moves or change the calibrated planner."""
+        extra = []
+        lines = []
+        for color, block in scene.items():
+            hull, limits = self.overhang(block)
+            if limits:
+                lines.append(f"{color} gripper outside robot limits by {limits:.1f} mm")
+            if hull:
+                lines.append(f"{color} gripper outside calibration by {hull:.1f} mm")
+                extra.append(cv2.boxPoints(self.tool_footprint(block)))
+        if extra:
+            trial = copy(self)
+            trial.workspace = cv2.convexHull(np.vstack([self.workspace.reshape(-1, 2), *extra]))
+            try:
+                moves = trial.plan(scene)
+            except ValueError:
+                lines.append("Extending calibration alone would not resolve the conflict.")
+            else:
+                order = " > ".join(m.color + (" buffer" if m.to_buffer else " row") for m in moves)
+                lines.append(f"SIMULATION ONLY with extended area: {order}. Not valid for run.")
+        return lines
+
     def can_move(self, scene, color, target):
         pick, place = (self.tool_footprint(p) for p in (scene[color], target))
         if not self.tool_fits(pick) or not self.tool_fits(place):
@@ -77,7 +109,7 @@ class Planner:
         visited = {start}
         while queue:
             state, scene, path = queue.popleft()
-            if match(scene, self.targets, self.period):
+            if match(scene, self.targets, self.period, tolerance=PLACEMENT_TOLERANCE):
                 return path
             for slot in (1, 2):
                 for i, color in enumerate(COLORS):
@@ -91,4 +123,10 @@ class Planner:
                     visited.add(next_state)
                     step = Move(color, scene[color], target, to_buffer=slot == 2)
                     queue.append((next_state, {**scene, color: target}, [*path, step]))
+        for color, block in initial.items():
+            hull, limits = self.overhang(block)
+            if limits:
+                raise ValueError(f"{color} gripper outside robot limits by {limits:.1f} mm")
+            if hull:
+                raise ValueError(f"{color} gripper outside calibration by {hull:.1f} mm")
         raise ValueError("No clear sequence. Check block separation, row spacing, and buffer position.")

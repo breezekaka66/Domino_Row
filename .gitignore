@@ -1,0 +1,13 @@
+
+__pycache__/
+system/logs/
+build/logs/
+build/backup-*/
+archive/backup-*/
+build/*.bak
+資料/conversion.md
+build/domino.exe
+build/calibrated-*.json
+build/camera-*.json
+archive/*.zip
+發佈包/*.zip

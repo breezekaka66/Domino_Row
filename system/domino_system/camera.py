@@ -113,17 +113,32 @@ class GigECamera:
 
 class OpenCVCamera:
     def __init__(self, cfg):
-        self.capture = cv2.VideoCapture(cfg["index"])
-        if not self.capture.isOpened():
-            self.capture.release()
-            raise RuntimeError(f"Cannot open camera index {cfg['index']}.")
-        self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, cfg["width"])
-        self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, cfg["height"])
+        self.shape = (cfg["height"], cfg["width"], 3)
+        self.index = cfg.get("index")
+        if type(self.index) is not int or self.index < 0:
+            raise ValueError("camera.index must be a nonnegative integer. Use cameras to test indices.")
+        api = cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_ANY
+        print(f"Opening OpenCV index {self.index}, backend {api}, requested {self.shape}", flush=True)
+        self.capture = cv2.VideoCapture(self.index, api)
+        try:
+            if not self.capture.isOpened():
+                raise RuntimeError(f"Cannot open camera index {self.index}. Check camera.index, "
+                                   "The Imaging Source driver, network and other camera applications.")
+            self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, cfg["width"])
+            self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, cfg["height"])
+            self.read()
+            print(f"Camera ready: {self.capture.getBackendName()} {self.shape}", flush=True)
+        except BaseException:
+            self.close()
+            raise
 
     def read(self):
         ok, image = self.capture.read()
-        if not ok:
-            raise RuntimeError("Cannot read a camera frame.")
+        if not ok or image is None:
+            raise RuntimeError(f"No frame from camera {self.index}. Check cable and exclusive access.")
+        if image.shape != self.shape:
+            raise RuntimeError(f"Camera {self.index}: expected BGR {self.shape}, got {image.shape}. "
+                               "Check camera.index and native driver format. Do not resize images.")
         return image
 
     def close(self):

@@ -69,5 +69,13 @@
     "half_width_m": 0.019,
     "half_thickness_m": 0.017,
     "clearance_m": 0.002
+  },
+  "push": {
+    "z_m": null,
+    "start_back_m": 0.045,
+    "end_past_center_m": 0.005,
+    "speed_m_s": 0.125,
+    "acceleration_m_s2": 0.75,
+    "turn_deg": 90.0
   }
 }

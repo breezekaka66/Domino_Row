@@ -33,6 +33,10 @@ def main():
 
         exe = dist / "domino.exe"
         subprocess.run([str(exe), "demo"], cwd=dist, check=True)
+        reference = SYSTEM.parent / "資料" / "照片" / "IMG_6148.jpeg"
+        if reference.exists():
+            subprocess.run([str(exe), "--config", str(config), "inspect", "--image",
+                            str(reference)], cwd=dist, check=True)
         output.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix=".domino-package-", dir=output) as publication:
             staged_exe = Path(publication) / exe.name
